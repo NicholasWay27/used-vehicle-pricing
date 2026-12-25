@@ -71,6 +71,9 @@ def report(totals):
 if __name__ == "__main__":
     data = read_totals(ROOT / "fold_totals.csv")
     table = report(data)
+    from chart import figure
+    models = [score(data, columns) for columns in ([0, 1], [0, 1, 2], [0, 1, 2, 3])]
+    (ROOT / "comparison.svg").write_text(figure(models), encoding="utf8", newline="\n")
     with (ROOT / "scores.csv").open("w", encoding="utf-8", newline="") as dest:
         csv.writer(dest, lineterminator="\n").writerows(table)
     for name, pooled, *folds in table[1:]:

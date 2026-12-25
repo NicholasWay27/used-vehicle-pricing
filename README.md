@@ -4,6 +4,8 @@ If a pricing team already knows model year, how much does it gain from collectin
 
 **Prioritize mileage.** Across 596 listings, adding mileage cut held-out root mean squared error (RMSE) by $526, or 20.7%. Adding city to that model lowered pooled RMSE by another $6 and raised error in two of five folds.
 
+![Across all five validation folds, adding mileage reduced prediction error. The change from adding city was small and varied in direction.](comparison.svg)
+
 | Pricing rule | Pooled RMSE | Range across five folds |
 |---|---:|---:|
 | Training mean | $6,615 | $6,160–6,944 |
