@@ -1,8 +1,8 @@
-# What improves a used Honda CR-V price estimate?
+# Is a city adjustment worth adding to a used-car estimate?
 
-If a pricing team already knows model year, how much does it gain from collecting mileage and city?
+My STAT 300 regression project compared Honda CR-V asking prices in Baltimore and Chicago. A city coefficient of about **$349** sounded useful. I wanted to know how much closer it actually got me to the price of a listing I hadn’t seen.
 
-**Prioritize mileage.** Across 596 listings, adding mileage cut held-out root mean squared error (RMSE) by $526, or 20.7%. Adding city to that model lowered pooled RMSE by another $6 and raised error in two of five folds.
+Adding city to a model with year and mileage reduced pooled prediction error by only **$6**. Mileage was the clearer priority. Adding it to model year alone reduced root mean squared error (RMSE) by **$526**, or 20.7%, and helped in every fold.
 
 ![Across all five validation folds, adding mileage reduced prediction error. The change from adding city was small and varied in direction.](comparison.svg)
 
@@ -15,19 +15,19 @@ If a pricing team already knows model year, how much does it gain from collectin
 | Year + mileage + year × mileage | **$1,940** | $1,784–2,253 |
 | Previous row + city + city × mileage | $1,934 | $1,782–2,243 |
 
-I would start with the **year × mileage model**. It allows the mileage adjustment to vary by model year. Adding the two city terms lowered pooled RMSE by only $6.65 and increased error in one fold. The small difference warrants a test on newer listings before using city in a pricing workflow. These are advertised prices in US dollars. Actual transaction prices could differ.
+## Which rule I’d use
 
-## Why a city coefficient can be misleading
+I’d start with **year × mileage**. The interaction lets the mileage adjustment depend on model year and lowers RMSE to about $1,940. Adding city and its mileage interaction saves a further $6.65 using unrounded scores, with higher error in one fold. I’d test that small gain on newer listings before adding both terms.
 
-The additive regression estimates a $349 lower asking price in Baltimore than in Chicago at the same model year and mileage. That is close to the roughly $347 gap reported in the earlier course analysis. The coefficient measures an adjusted difference between markets. The $6 change in prediction error answers a separate question about estimating an individual listing. Neither establishes a causal city effect.
+The $349 figure answers a different question. In the additive regression, Baltimore listings averaged $349 less than Chicago listings at the same year and mileage. A difference in fitted averages can coexist with a small reduction in individual prediction errors. The data cover advertised prices in US dollars. We don’t know what buyers paid.
 
-## Sample and validation
+## How I made the comparison fair
 
-- Two STAT 300 course files contained 300 Baltimore and 300 Chicago CR-V listings, model years 2006–2023. The listing site, collection dates and redistribution terms for this sample remain unverified. A separate age-only study used a different sample and is excluded.
-- Year, price and mileage were complete. Two pairs matched across markets on all three fields. Without vehicle identifiers their identity is uncertain. Dropping both sides left 298 observations per market with unique year and mileage combinations.
-- Every model uses the same five held-out folds, balanced by city. Records are sorted, shuffled within market with NumPy seed 300 and assigned cyclically. Each fit uses only the other four folds. RMSE pools squared dollar errors over all held-out observations. The fold ranges show split variability and are not confidence intervals.
-- A local sensitivity check kept all 600 observations with each matched pair assigned together. The final two models scored $1,935 and $1,928, respectively. This check requires source access.
-- Model comparison and selection use the same folds. Performance of the selected rule needs independent validation. Repeated vehicles with changed prices or mileage may remain. Trim, condition, dealer mix and timing are unavailable. These estimates cover two sampled markets and cannot establish current values or accuracy elsewhere.
+- **Same records.** Two course files contained 300 listings per market, covering model years 2006–2023. Year, mileage and price were complete. Two pairs matched across cities on all three. Without vehicle identifiers I couldn’t verify duplicates, so I removed both sides of each pair and retained 596 listings.
+- **Same folds.** I sorted the records, shuffled within city using NumPy seed 300 and assigned rows cyclically to five folds. Each model trained on four folds at a time. I pooled the held-out squared errors before taking the square root. The ranges describe variation across folds.
+- **Check the exclusions.** A separate source check retained all 600 listings and kept each matching pair together. The last two models scored $1,935 and $1,928. The practical conclusion held.
+
+These folds also informed model selection. I’d want an independent time period or market to judge the chosen model. Collection dates, listing platform, trim, condition and dealer mix are unknown. Repeat listings with changed prices could remain.
 
 ## Reproduce the main table
 
@@ -52,6 +52,6 @@ The last command rebuilds [scores.csv](scores.csv) and prints the additive city 
 
 Only analysts with authorized access to both original files can repeat the input checks. Run `python prepare.py BALTIMORE.csv CHICAGO.csv check.csv` in the activated environment with paths to files stored outside the repository. Each file must contain `year,price,mileage` in that order, with price and mileage in thousands. Use a fresh output path. The script compares all 30 fold errors with direct row-level predictions, reports the sensitivity check and writes the five aggregate rows. Compare the result with `fold_totals.csv`.
 
-## Contribution and reuse
+## My contribution
 
-I studied CR-V prices in a Penn State STAT 300 regression project. This portfolio version uses a new Python implementation with AI assistance for development and validation. The comparison on common folds and the duplicate sensitivity check extend the original work. The course submission, assignment text and individual listings are excluded. No redistribution license for the underlying listings is asserted.
+I extended my Penn State regression work with a common validation split and a check on potential duplicates. I used AI to help implement and validate the Python calculations. The repository provides fold totals. Redistribution terms for the original listings are unverified.
